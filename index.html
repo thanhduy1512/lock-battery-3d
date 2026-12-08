@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Khóa & Pin 3D</title>
+<meta name="description" content="Mở khóa cửa 3D, lắp pin kiềm hoặc không phải kiềm rồi bấm tay nắm. Hiệu ứng nổ chỉ là trò đùa hoạt hình.">
+<meta property="og:type" content="website"><meta property="og:title" content="Khóa & Pin 3D">
+<meta property="og:description" content="Mở nắp, lắp pin, bấm tay nắm: pin kiềm mở được cửa, pin khác loại thì... bùm (chỉ là đùa).">
+<meta property="og:image" content="https://lock3d.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lock3d.vercel.app/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://lock3d.vercel.app/og.png">
 <style>
 :root{--ink:#14201d;--acc:#0f766e;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -44,6 +49,7 @@ html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 system-ui,-apple-sy
 @media(max-width:700px){.brand{font-size:15px;padding:5px 11px}.dock{gap:8px;bottom:12px}.pick{min-width:0;flex:1 1 0;padding:8px 10px;gap:8px}.pick b{font-size:14px;line-height:1.2}.cellicon{width:38px;height:20px}#status{left:12px;right:12px;bottom:92px;max-width:none;font-size:14px;padding:6px 12px}#status small{font-size:11.5px}#banner{top:58px;font-size:14px;padding:7px 14px}#joke{top:104px;font-size:12.5px}.pick small{display:none}.pick{padding:8px 10px}.cellicon{width:44px}#note{display:none}}
 @keyframes bob{50%{margin-top:-7px}}
 #load{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#cfd8d4;font-weight:700}
+body.og .top,body.og #banner,body.og #note,body.og .hint,body.og .dock,body.og #status{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -391,6 +397,7 @@ function frame(now){
  if(off){cam.position.x-=Math.sin(S.t*80)*off*.5;cam.position.y-=Math.cos(S.t*70)*off*.5}
  requestAnimationFrame(frame);
 }
+if(location.search.includes('og'))document.body.classList.add('og');
 autoBanner();refreshUI();$('#load').remove();requestAnimationFrame(frame);
 window.__S=S;window.__pick=pick;window.__click=clickHandle;
 </script>
