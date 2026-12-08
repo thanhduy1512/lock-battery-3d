@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 system-ui,-apple-sy
 #status{position:fixed;left:18px;bottom:130px;z-index:9;display:none;background:#ffffffee;border-radius:14px;padding:8px 14px;font-weight:700;box-shadow:0 8px 28px #0a1a1430;max-width:300px}
 #status .chk{color:#15803d;font-size:20px;margin-right:6px}
 #status small{display:block;font-weight:400;color:#51605b;font-size:12.5px;line-height:1.35}
-#reset{position:fixed;right:18px;bottom:18px;z-index:9;border:0;background:#14201d;color:#fff;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.right{display:flex;gap:8px;align-items:center}#reset{border:0;background:#14201d;color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #joke{position:fixed;left:50%;top:116px;transform:translateX(-50%);z-index:9;display:none;max-width:min(560px,92vw);text-align:center;background:#fff1f1;border:2px solid var(--bad);color:var(--bad);border-radius:14px;padding:8px 14px;font-weight:700;font-size:14px}
 #joke small{display:block;font-weight:500;color:#51605b;margin-top:3px}
 #note{position:fixed;left:18px;top:64px;z-index:5;font-size:12px;color:#51605b;max-width:210px}
@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 system-ui,-apple-sy
 @keyframes pop{from{transform:translateX(-50%) scale(.3) rotate(-8deg);opacity:0}}
 .hint{position:fixed;transform:translate(-50%,-100%);z-index:6;background:var(--acc);color:#fff;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;pointer-events:none;display:none;animation:bob 1s ease-in-out infinite;white-space:nowrap}
 .hint:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--acc);border-bottom:0}
-@media(max-width:700px){.pick small{display:none}.pick{padding:8px 10px}.cellicon{width:44px}#note{display:none}}
+@media(max-width:700px){.brand{font-size:15px;padding:5px 11px}.dock{gap:8px;bottom:12px}.pick{min-width:0;flex:1 1 0;padding:8px 10px;gap:8px}.pick b{font-size:14px;line-height:1.2}.cellicon{width:38px;height:20px}#status{left:12px;right:12px;bottom:92px;max-width:none;font-size:14px;padding:6px 12px}#status small{font-size:11.5px}#banner{top:58px;font-size:14px;padding:7px 14px}#joke{top:104px;font-size:12.5px}.pick small{display:none}.pick{padding:8px 10px}.cellicon{width:44px}#note{display:none}}
 @keyframes bob{50%{margin-top:-7px}}
 #load{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#cfd8d4;font-weight:700}
 </style>
@@ -50,7 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 system-ui,-apple-sy
 <body>
 <div id="load">…</div>
 <canvas id="gl"></canvas><canvas id="fx"></canvas><div id="flash"></div>
-<div class="top"><div class="brand" data-t="brand"></div><div class="lang"><button data-lang="vi">VI</button><button data-lang="en">EN</button></div></div>
+<div class="top"><div class="brand" data-t="brand"></div><div class="right"><button id="reset" data-t="reset"></button><div class="lang"><button data-lang="vi">VI</button><button data-lang="en">EN</button></div></div></div>
 <div id="banner"></div>
 <div id="joke"><span data-t="joke"></span><small data-t="fact"></small></div>
 <div id="note" data-t="note"></div>
@@ -60,7 +60,6 @@ html,body{margin:0;height:100%;overflow:hidden;font:16px/1.5 system-ui,-apple-sy
  <button class="pick" data-b="alk"><span class="cellicon ci-alk"></span><span><b data-t="alk"></b><small data-t="alkd"></small></span></button>
  <button class="pick" data-b="zinc"><span class="cellicon ci-zn"></span><span><b data-t="zinc"></b><small data-t="zincd"></small></span></button>
 </div>
-<button id="reset" data-t="reset"></button>
 
 <script type="module">
 import * as THREE from 'three';
@@ -291,11 +290,11 @@ async function pick(type){
  const my=++token;S.type=type;S.seated=false;S.busy=true;drawDisp('busy',0);autoBanner();
  if(!S.coverT){S.coverT=1;await sleep(700)}if(my!==token)return;
  // eject any existing
- if(cells.some(c=>c.userData.p>0)){cells.forEach((c,i)=>{c.userData.dir=-1;c.userData.t0=performance.now()+i*70});await sleep(1100)}if(my!==token)return;
+ if(cells.some(c=>c.userData.p>0)){cells.forEach((c,i)=>{c.userData.dir=-1;c.userData.t0=performance.now()+i*70});while(cells.some(c=>c.visible)&&my===token)await sleep(100)}if(my!==token)return;
  buildCells(type);
  cells.forEach((c,i)=>{c.visible=true;c.userData.dir=1;c.userData.t0=performance.now()+i*170});
  for(let i=1;i<=4;i++){await sleep(340);if(my!==token)return;drawDisp('busy',i)}
- await sleep(1000);if(my!==token)return;
+ while(cells.some(c=>c.userData.p<1)&&my===token)await sleep(100);if(my!==token)return;
  S.busy=false;S.seated=true;drawDisp('ok');autoBanner();
 }
 async function clickHandle(){
@@ -349,7 +348,7 @@ document.addEventListener('click',e=>{
 
 /* ============ loop ============ */
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=30;cam.updateProjectionMatrix();fx.width=w;fx.height=h;
- const t=Math.tan(cam.fov*Math.PI/360),need=Math.max(40/2/t*1.25,34/2/(t*cam.aspect)*1.15);
+ const t=Math.tan(cam.fov*Math.PI/360),need=Math.max(40/2/t*1.25,24/2/(t*cam.aspect)*1.1);
  const dir=cam.position.clone().sub(ctl.target).normalize();cam.position.copy(ctl.target).addScaledVector(dir,need);ctl.target.y=w<h?-3:1}
 addEventListener('resize',resize);resize();
 const hint1=$('#hint1'),hint2=$('#hint2'),tmp=new THREE.Vector3();
